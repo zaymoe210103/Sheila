@@ -1,10 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
+
+@theme {
+  --color-ink: #242024;
+  --color-muted: #655d61;
+  --color-line: #e9e6e8;
+  --color-paper: #f8f7f6;
+  --color-warm: #f5f1ec;
+  --color-mark: #9c007c;
+  --font-sans: 'DM Sans', 'Noto Sans Myanmar', sans-serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+}
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  body { color: var(--color-ink); background: white; }
+  :lang(my) body { font-family: 'Noto Sans Myanmar', Pyidaungsu, sans-serif; line-height: 1.8; }
+  :lang(my) .font-editorial:not([lang='en']) { font-family: 'Noto Sans Myanmar', Pyidaungsu, sans-serif; line-height: 1.65; letter-spacing: normal; }
+  button:not(:disabled), summary { cursor: pointer; }
+  dialog::backdrop { background: rgb(29 24 29 / .48); }
+  html:has(dialog[open]) { overflow: hidden; }
 
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
     outline: 2px solid currentColor;
