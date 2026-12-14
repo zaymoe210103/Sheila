@@ -4,7 +4,7 @@ export const copy = {
   home: pair('Home', 'ပင်မ'), products: pair('Products', 'ကုန်ပစ္စည်းများ'), brands: pair('Brands', 'အမှတ်တံဆိပ်များ'), sale: pair('Sale', 'လျှော့ဈေး'), contact: pair('Contact', 'ဆက်သွယ်ရန်'),
   announcement: pair('The new season has arrived', 'ရာသီသစ် ဝတ်စုံများ ရောက်ရှိပါပြီ'), discover: pair('Discover the collection', 'ဝတ်စုံစုစည်းမှု ကြည့်ရန်'), search: pair('Search', 'ရှာဖွေရန်'), searchHint: pair('Search the collection…', 'ဝတ်စုံများကို ရှာဖွေပါ…'), allResults: pair('View all results', 'ရလဒ်အားလုံး ကြည့်ရန်'),
   menu: pair('Menu', 'မီနူး'), language: pair('Language', 'ဘာသာစကား'), bag: pair('Shopping Bag', 'ဈေးခြင်းတောင်း'), wishlist: pair('Wishlist', 'စိတ်ကြိုက်စာရင်း'), account: pair('Account', 'အကောင့်'), viewAll: pair('View all', 'အားလုံးကြည့်ရန်'), allProducts: pair('View all products', 'ကုန်ပစ္စည်းအားလုံး ကြည့်ရန်'),
-  previous: pair('Previous', 'နောက်ပြန်'), next: pair('Next', 'ရှေ့ဆက်'), slide: pair('Slide {count}', 'ပုံ {count}'), close: pair('Close', 'ပိတ်ရန်'), imageUnavailable: pair('Image unavailable', 'ပုံကို မပြသနိုင်ပါ'),
+  previous: pair('Previous', 'နောက်ပြန်'), next: pair('Next', 'ရှေ့ဆက်'), slide: pair('Slide {count}', 'ပုံ {count}'), close: pair('Close', 'ပိတ်ရန်'), imageUnavailable: pair('Image unavailable', 'ပုံကို မပြသနိုင်ပါ'), closeUp: pair('Close-up', 'အနီးကပ်ပုံ'),
   loved: pair('THE SHEILA EDIT', 'Sheila ရွေးချယ်မှု'), best: pair('Best Sellers', 'ရောင်းအားအကောင်းဆုံးများ'), bestIntro: pair('Considered pieces, chosen again and again.', 'အကြိမ်ကြိမ် ပြန်လည်ရွေးချယ်ကြသည့် ဝတ်စုံများ။'),
   promo: pair('Limited-Time Promotion', 'အချိန်ကန့်သတ် အထူးလျှော့ဈေး'), promoTitle: pair('The Considered Sale', 'စိတ်ကြိုက် အထူးလျှော့ဈေး'), promoBody: pair('Take up to 20% off selected pieces in this sample seasonal offer.', 'ရာသီအလိုက် စမ်းသပ်အစီအစဉ်တွင် ရွေးချယ်ထားသည့် ပစ္စည်းများကို ၂၀% အထိ လျှော့ဈေးဖြင့် ကြည့်ရှုပါ။'), promoDate: pair('Illustrative offer · 1–30 June 2026', 'နမူနာအစီအစဉ် · ၂၀၂၆ ဇွန် ၁–၃၀'), shopSale: pair('Shop the sale', 'လျှော့ဈေးပစ္စည်းများ ကြည့်ရန်'),
   new: pair('New Arrivals', 'အသစ်ရောက်ပစ္စည်းများ'), newIntro: pair('A fresh perspective on everyday dressing.', 'နေ့စဉ်ဝတ်စားဆင်ယင်မှုအတွက် ပုံစံသစ်များ။'), featuredBrands: pair('Featured Brands', 'အထူးအမှတ်တံဆိပ်များ'), brandIntro: pair('Discover four distinct collections from Sheila’s demo catalog.', 'Sheila နမူနာကတ်တလောက်မှ ပုံစံမတူသည့် စုစည်းမှု လေးခုကို ကြည့်ပါ။'), testimonials: pair('Testimonials', 'ဝယ်ယူသူများ၏ သုံးသပ်ချက်'), testimonialsIntro: pair('Illustrative reviews from fictional shoppers', 'စိတ်ကူးဖြင့် ဖန်တီးထားသော ဝယ်ယူသူတို့၏ နမူနာသုံးသပ်ချက်များ'),
@@ -53,7 +53,10 @@ export const products = seeds.flatMap((seed, image) => {
     const original = price + edition * 5000
     const sale = (image + edition) % 4 === 2
     return { id: image * 3 + edition, slug, name, category, brand: brands[(brand + edition) % brands.length], image, edition, sale, price: sale ? original * .8 : original, original: sale ? original : 0,
-      colors: (edition === 1 ? [b, a] : [a, b]).map((shade, idx) => ({ id: shade, hex: palette[shade][0], label: palette[shade][1], photo: `/sheila/${image}-${edition === 1 ? 1 - idx : idx}.webp` })),
+      colors: (edition === 1 ? [b, a] : [a, b]).map((shade, idx) => {
+        const basePath = `/sheila/${image}-${edition === 1 ? 1 - idx : idx}`
+        return { id: shade, hex: palette[shade][0], label: palette[shade][1], photo: `${basePath}.webp`, detailPhoto: `${basePath}-detail.webp` }
+      }),
       sizes: ['bags', 'accessories'].includes(category) ? ['one'] : category === 'shoes' ? ['36','37','38','39','40'] : ['XS','S','M','L','XL'],
       short: pair(en, my), long: pair(`${en} A considered piece to wear on its own or pair with familiar favorites.`, `${my} တစ်ထည်တည်းဖြစ်စေ၊ သင်နှစ်သက်ပြီးသား ပစ္စည်းများနှင့် တွဲဖက်၍ဖြစ်စေ အသုံးပြုနိုင်ပါသည်။`), material: pair(material, materialMy), fresh: (image >= 4 && image <= 7 && !edition) || edition === 2, best: image < 4 && !edition,
     }

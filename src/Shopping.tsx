@@ -3,6 +3,7 @@ import { brands, campaigns, categories, match, money, products, stock, type Cate
 import { button, container, Crumb, Empty, Icon, IconButton, input, Link, Modal, outline, Photo, title, useStore, useT } from './store'
 
 const productLink = (p: Product) => `/products/${p.slug}`
+const galleryPhotos = (variant: Product['colors'][number]) => [variant.photo, variant.detailPhoto]
 export const grid = 'grid grid-cols-1 gap-x-4 gap-y-8 min-[350px]:grid-cols-2 md:gap-x-6 lg:grid-cols-4'
 export function Price({ p }: { p: Product }) {
   return <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm"><strong className={p.sale ? 'text-mark' : ''}>{money(p.price)}</strong>{!!p.original && <s className="text-muted">{money(p.original)}</s>}</div>
@@ -20,16 +21,18 @@ function Gallery({ p, color, photo, setPhoto, detail = false }: { p: Product; co
   const t = useT()
   const { locale, wish, toggleWish, quick } = useStore()
   const saved = wish.includes(p.id)
-  const change = (delta: number) => setPhoto((photo + delta + 2) % 2)
+  const variant = p.colors[color]
+  const pictures = galleryPhotos(variant)
+  const change = (delta: number) => setPhoto((photo + delta + pictures.length) % pictures.length)
   const swipe = useSwipe(change)
-  const picture = <Photo src={p.colors[color].photo} alt={`${p.name} · ${p.colors[color].label[locale]}`} className={`h-full w-full object-cover transition-transform duration-200 ${photo ? 'scale-[1.38] object-[50%_42%]' : ''}`} />
+  const picture = <Photo src={pictures[photo]} alt={`${p.name} · ${variant.label[locale]}${photo === 1 ? ` · ${t('closeUp')}` : ''}`} className="h-full w-full object-cover" />
   return <div {...swipe} className="group relative isolate aspect-[3/4] overflow-hidden rounded-[4px] bg-warm">
     {detail ? picture : <Link href={productLink(p)} className="absolute inset-0 block">{picture}</Link>}
     {!detail && <>{(p.sale || p.fresh || p.best) && <span className="pointer-events-none absolute top-2 left-2 max-w-[calc(100%-54px)] rounded-sm bg-white px-2 py-1 text-xs font-semibold sm:top-3 sm:left-3">{p.sale ? <span className="text-mark">−{Math.round((1 - p.price / p.original) * 100)}%</span> : p.fresh ? t('badgeNew') : t('badgeBest')}</span>}<IconButton name="heart" fill={saved} aria-pressed={saved} label={t(saved ? 'removeWish' : 'saveWish')} className={`absolute top-1 right-1 !rounded-full bg-white/95 hover:!bg-white ${saved ? 'text-mark' : 'text-ink'}`} onClick={() => toggleWish(p)} /><IconButton name="bag" label={t('quick')} onClick={() => quick(p, color)} className="absolute right-1 bottom-1 !rounded-full bg-white/95 hover:!bg-white" /></>}
     <div className={`pointer-events-none absolute inset-x-1 top-1/2 flex -translate-y-1/2 justify-between ${detail ? '' : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100'}`}>
       {([-1, 1] as const).map(d => <IconButton key={d} name={d < 0 ? 'left' : 'right'} label={t(d < 0 ? 'previous' : 'next')} onClick={() => change(d)} className="pointer-events-auto !rounded-full bg-white/95 hover:!bg-white" />)}
     </div>
-    {detail && <span className="absolute right-3 bottom-3 rounded-sm bg-white px-2 py-1 text-xs">{photo + 1} / 2</span>}
+    <span className={`pointer-events-none absolute bottom-3 rounded-sm bg-white px-2 py-1 text-xs ${detail ? 'right-3' : 'left-3'}`} aria-live="polite" aria-atomic="true">{photo + 1} / {pictures.length}</span>
   </div>
 }
 export function ProductCard({ p }: { p: Product }) {
@@ -151,7 +154,7 @@ export function Detail({ p }: { p: Product }) {
   const t = useT(), { locale } = useStore()
   const [color, setColor] = useState(0), [photo, setPhoto] = useState(0)
   return <main className={`${container} pt-4 pb-16`}><Crumb label={p.name} middle={{ href: `/shop?category=${p.category}`, label: categories[p.category][locale] }} />
-    <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14"><div className="grid content-start gap-3 sm:grid-cols-[60px_minmax(0,1fr)]"><div className="order-2 flex gap-2 sm:order-1 sm:flex-col">{[0,1].map(i => <button key={i} aria-label={t('slide', { count: i + 1 })} aria-pressed={i === photo} onClick={() => setPhoto(i)} className={`relative h-18 w-14 overflow-hidden rounded-sm border ${i === photo ? 'border-mark' : 'border-line'}`}><Photo src={p.colors[color].photo} alt="" className={`h-full w-full object-cover ${i ? 'scale-[1.38]' : ''}`} /></button>)}</div><div className="order-1 sm:order-2"><Gallery p={p} color={color} photo={photo} setPhoto={setPhoto} detail /></div></div>
+    <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14"><div className="grid content-start gap-3 sm:grid-cols-[60px_minmax(0,1fr)]"><div className="order-2 flex gap-2 sm:order-1 sm:flex-col">{galleryPhotos(p.colors[color]).map((src, i) => <button key={i} aria-label={t('slide', { count: i + 1 })} aria-pressed={i === photo} onClick={() => setPhoto(i)} className={`relative h-18 w-14 overflow-hidden rounded-sm border ${i === photo ? 'border-mark' : 'border-line'}`}><Photo src={src} alt="" className="h-full w-full object-cover" /></button>)}</div><div className="order-1 sm:order-2"><Gallery p={p} color={color} photo={photo} setPhoto={setPhoto} detail /></div></div>
       <div className="min-w-0 lg:py-5"><div className="mb-6 grid gap-4"><p className="text-sm font-semibold text-muted">{p.brand.name}</p><h1 className={title} lang="en">{p.name}</h1><Price p={p} /><p className="text-muted">{p.short[locale]}</p></div><Purchase p={p} color={color} changeColor={n => { setColor(n); setPhoto(0) }} detail /><div className="mt-7 border-t border-line">{([['description', p.long[locale]], ['materials', p.material[locale]], ['guide', t(p.sizes.length === 1 ? 'fitOne' : 'sizing')], ['care', t('careText')], ['delivery', t('deliveryText')], ['returns', t('returnsText')]] as [Key,string][]).map(([key, text]) => <Accord key={key} heading={t(key)}>{text}</Accord>)}</div></div>
     </div><section className="mt-14"><h2 className="mb-5 font-editorial text-4xl font-semibold">{t('related')}</h2><ProductGrid items={[...products.filter(x => x.category === p.category && x.id !== p.id), ...products.filter(x => x.category !== p.category)].slice(0, 4)} /></section>
   </main>
